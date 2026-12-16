@@ -1,26 +1,126 @@
 @import "tailwindcss";
 
+/*
+ * Brand tokens. PROVISIONAL — the client's logo and colour guide are pending.
+ * Swap the values below and the whole site re-themes; components only use the
+ * semantic names (brand, accent, ink, cream …), never raw hex.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-950: #06231a;
+  --brand-900: #0b3326;
+  --brand-800: #0f4433;
+  --brand-700: #145a43;
+  --brand-600: #1b7356;
+  --brand-100: #dcefe6;
+  --brand-50: #eef7f2;
+
+  --accent-600: #b58a2c;
+  --accent-500: #c9a24a;
+  --accent-400: #dcbb6c;
+  --accent-100: #f6ecd2;
+
+  --ink: #14201b;
+  --muted: #5d6b65;
+  --line: #e7e2d6;
+  --cream: #faf7f0;
+  --sand: #f3eee2;
+  --danger: #c2410c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand-950: var(--brand-950);
+  --color-brand-900: var(--brand-900);
+  --color-brand-800: var(--brand-800);
+  --color-brand-700: var(--brand-700);
+  --color-brand-600: var(--brand-600);
+  --color-brand-100: var(--brand-100);
+  --color-brand-50: var(--brand-50);
+  --color-accent-600: var(--accent-600);
+  --color-accent-500: var(--accent-500);
+  --color-accent-400: var(--accent-400);
+  --color-accent-100: var(--accent-100);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-cream: var(--cream);
+  --color-sand: var(--sand);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-fraunces);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-kenburns: kenburns 9s ease-out both;
+  --animate-float: float 6s ease-in-out infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent-400);
+  color: var(--brand-950);
+}
+
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+@utility eyebrow {
+  @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent-600;
+  &::before {
+    content: "";
+    @apply h-px w-6 bg-accent-500;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand-800 text-white hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-900/20 active:scale-[0.98];
+}
+
+@utility btn-accent {
+  @apply btn bg-accent-500 text-brand-950 hover:bg-accent-400 active:scale-[0.98];
+}
+
+@utility btn-ghost {
+  @apply btn border border-current/25 hover:border-current hover:bg-current/5;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
