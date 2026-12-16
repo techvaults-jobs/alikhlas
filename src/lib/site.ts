@@ -3,6 +3,7 @@ export const site = {
   name: "Al-Ikhlas",
   legalName: "Al-Ikhlas Empire", // TODO: confirm registered name / RC number
   tagline: "Quality for every home",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://alikhlas.ng", // TODO: final domain
   description:
     "Al-Ikhlas is a multi-category store for fashion, kitchenware, household appliances and everyday essentials — quality products for every need, delivered with sincerity.",
   phone: "+234 800 000 0000", // TODO

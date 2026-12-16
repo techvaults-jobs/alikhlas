@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ChevronDown, Heart, Menu, Phone, Search, ShoppingBag, X } from "lucide-react";
-import { categories } from "@/lib/catalog";
+import { categories, products } from "@/lib/catalog";
 import { nav, site } from "@/lib/site";
 import { cartTotals, useCartLines, useShop } from "@/lib/store";
 import { cn, formatPrice } from "@/lib/utils";
@@ -227,63 +227,103 @@ function MegaMenu({ open }: { open: boolean }) {
 }
 
 function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return <AnimatePresence>{open && <SearchPanel onClose={onClose} />}</AnimatePresence>;
+}
+
+function SearchPanel({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  const [q, setQ] = useState("");
+  const term = q.trim().toLowerCase();
+  const matches = term
+    ? products.filter((p) => `${p.name} ${p.short} ${p.category}`.toLowerCase().includes(term)).slice(0, 5)
+    : [];
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[70] bg-brand-950/70 backdrop-blur-md"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-        >
-          <motion.form
-            role="search"
-            initial={{ y: -40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -40, opacity: 0 }}
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const q = new FormData(e.currentTarget).get("q")?.toString().trim();
-              onClose();
-              router.push(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
-            }}
-            className="container-x mt-24"
-          >
-            <label htmlFor="site-search" className="sr-only">
-              Search products
-            </label>
-            <div className="flex items-center gap-3 rounded-full bg-white p-2 pl-6 shadow-2xl">
-              <Search className="size-5 text-muted" />
-              <input
-                id="site-search"
-                name="q"
-                autoFocus
-                placeholder="Search fashion, pots, fridges, rice…"
-                className="flex-1 bg-transparent py-3 text-lg outline-none"
-              />
-              <button type="submit" className="btn-primary">
-                Search
-              </button>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {categories.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/category/${c.slug}`}
-                  onClick={onClose}
-                  className="rounded-full border border-white/20 px-4 py-2 text-sm text-white hover:bg-white/10"
-                >
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-          </motion.form>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <motion.div
+      className="fixed inset-0 z-[70] overflow-y-auto bg-brand-950/70 backdrop-blur-md"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+    >
+      <motion.form
+        role="search"
+        initial={{ y: -40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: -40, opacity: 0 }}
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          onClose();
+          router.push(term ? `/shop?q=${encodeURIComponent(q.trim())}` : "/shop");
+        }}
+        className="container-x mt-24 max-w-3xl pb-10"
+      >
+        <label htmlFor="site-search" className="sr-only">
+          Search products
+        </label>
+        <div className="flex items-center gap-3 rounded-full bg-white p-2 pl-6 shadow-2xl">
+          <Search className="size-5 text-muted" />
+          <input
+            id="site-search"
+            name="q"
+            autoFocus
+            autoComplete="off"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search fashion, pots, fridges, rice…"
+            className="min-w-0 flex-1 bg-transparent py-3 text-lg outline-none"
+          />
+          <button type="submit" className="btn-primary">
+            Search
+          </button>
+        </div>
+
+        {term && (
+          <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-2xl">
+            {matches.length === 0 ? (
+              <p className="p-6 text-sm text-muted">No quick matches — press Search to see everything related to “{q}”.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {matches.map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/product/${p.slug}`} onClick={onClose} className="flex items-center gap-4 p-4 transition hover:bg-brand-50">
+                      <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-sand">
+                        <Image src={p.images[0]} alt="" fill sizes="56px" className="object-cover" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{p.name}</span>
+                        <span className="block truncate text-xs text-muted">{p.short}</span>
+                      </span>
+                      <span className="font-semibold text-brand-900">{formatPrice(p.price)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/category/${c.slug}`}
+              onClick={onClose}
+              className="rounded-full border border-white/20 px-4 py-2 text-sm text-white hover:bg-white/10"
+            >
+              {c.name}
+            </Link>
+          ))}
+        </div>
+      </motion.form>
+    </motion.div>
   );
 }
 

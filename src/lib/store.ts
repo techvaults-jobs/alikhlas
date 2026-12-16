@@ -11,6 +11,7 @@ type CartLine = { slug: string; qty: number };
 type ShopState = {
   cart: CartLine[];
   wishlist: string[];
+  recent: string[];
   cartOpen: boolean;
   quickView: string | null;
   add: (slug: string, qty?: number) => void;
@@ -20,6 +21,7 @@ type ShopState = {
   toggleWish: (slug: string) => void;
   setCartOpen: (open: boolean) => void;
   setQuickView: (slug: string | null) => void;
+  markViewed: (slug: string) => void;
 };
 
 export const useShop = create<ShopState>()(
@@ -27,6 +29,7 @@ export const useShop = create<ShopState>()(
     (set) => ({
       cart: [],
       wishlist: [],
+      recent: [],
       cartOpen: false,
       quickView: null,
       add: (slug, qty = 1) =>
@@ -49,10 +52,11 @@ export const useShop = create<ShopState>()(
         })),
       setCartOpen: (cartOpen) => set({ cartOpen }),
       setQuickView: (quickView) => set({ quickView }),
+      markViewed: (slug) => set((s) => ({ recent: [slug, ...s.recent.filter((r) => r !== slug)].slice(0, 8) })),
     }),
     {
       name: "alikhlas-shop",
-      partialize: (s) => ({ cart: s.cart, wishlist: s.wishlist }),
+      partialize: (s) => ({ cart: s.cart, wishlist: s.wishlist, recent: s.recent }),
       skipHydration: true,
     },
   ),

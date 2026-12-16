@@ -11,6 +11,8 @@ import { Reveal } from "@/components/ui/reveal";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { ProductCard } from "@/components/shop/product-card";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { StickyBuyBar } from "@/components/shop/sticky-buy-bar";
+import { RecentlyViewed, TrackView } from "@/components/shop/recently-viewed";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -50,6 +52,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
   return (
     <>
+      <TrackView slug={product.slug} />
+      <StickyBuyBar product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="container-x py-8">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
@@ -104,7 +108,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             ))}
           </ul>
 
-          <AddToCart product={product} />
+          <div id="buy-box">
+            <AddToCart product={product} />
+          </div>
 
           <div className="grid gap-4 rounded-2xl bg-brand-50 p-5 text-sm sm:grid-cols-3">
             <p className="flex items-center gap-2">
@@ -130,6 +136,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
         </div>
       </section>
+
+      <RecentlyViewed exclude={product.slug} />
     </>
   );
 }
